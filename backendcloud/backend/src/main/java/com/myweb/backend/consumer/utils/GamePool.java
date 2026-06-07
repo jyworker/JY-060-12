@@ -13,11 +13,16 @@ import java.util.concurrent.locks.ReentrantLock;
 public class GamePool extends Thread{
     private ReentrantLock lock = new ReentrantLock();
     private List<Players> gamePlayers = new ArrayList<>();
+    private final BuffManager buffManager = new BuffManager();
 
     private String status = "playing"; // playing , finishing
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public BuffManager getBuffManager() {
+        return buffManager;
     }
 
     public void addPlayers(Players players) {
@@ -105,12 +110,22 @@ public class GamePool extends Thread{
    
     @Override
     public void run() {
+        long lastPropsTime = 0;
+        long propsInterval = 1500;
+        
         while (true) {
             try {
-                Thread.sleep(1500);
+                Thread.sleep(buffManager.getTickIntervalMs());
+                long currentTime = System.currentTimeMillis();
+                
                 lock.lock();
                 try {
-                    random_event_props();
+                    buffManager.tick();
+                    
+                    if (currentTime - lastPropsTime >= propsInterval) {
+                        random_event_props();
+                        lastPropsTime = currentTime;
+                    }
                 } finally {
                     lock.unlock();
                 }

@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skill Buff Configuration",
+  "description": "JSON Schema for skill buff configuration in the game",
+  "type": "object",
+  "properties": {
+    "is_instant": {
+      "type": "boolean",
+      "description": "Whether the skill is instant (no buffs applied)",
+      "default": false
+    },
+    "effects": {
+      "type": "array",
+      "description": "List of buff effects applied by this skill",
+      "items": {
+        "type": "object",
+        "properties": {
+          "effect": {
+            "type": "string",
+            "enum": [
+              "DAMAGE_BOOST",
+              "HEAL_OVER_TIME",
+              "SPEED_BOOST",
+              "DEFENSE_BOOST",
+              "COOLDOWN_REDUCTION",
+              "DAMAGE_REDUCTION",
+              "INVINCIBLE"
+            ],
+            "description": "The type of buff effect"
+          },
+          "value": {
+            "type": "number",
+            "description": "The value of the effect (percentage or absolute value)",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "description": "Duration of the buff in milliseconds",
+            "minimum": 0
+          },
+          "tick_interval_ms": {
+            "type": "integer",
+            "description": "Interval between tick effects in milliseconds (0 for non-ticking effects)",
+            "minimum": 0,
+            "default": 0
+          },
+          "is_self_target": {
+            "type": "boolean",
+            "description": "Whether the buff is applied to the skill user",
+            "default": true
+          }
+        },
+        "required": ["effect", "value", "duration_ms"]
+      }
+    }
+  },
+  "required": ["effects"]
+}

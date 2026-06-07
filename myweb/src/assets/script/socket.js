@@ -48,6 +48,12 @@ export class MultiPlayerSocket {
             } 
             else if (event === "random_props") {
                 outer.receive_random_props(data.props);
+            } else if (event === "buff_add") {
+                outer.receive_buff_add(data);
+            } else if (event === "buff_remove") {
+                outer.receive_buff_remove(data);
+            } else if (event === "buff_tick") {
+                outer.receive_buff_tick(data);
             }
         } 
     }
@@ -191,6 +197,39 @@ export class MultiPlayerSocket {
 
     receive_random_props(props) {
         this.gamemap.receive_service_prop(props);
+    }
+
+    receive_buff_add(data) {
+        if (this.gamemap.buffManager) {
+            this.gamemap.buffManager.addBuff(data);
+        }
+    }
+
+    receive_buff_remove(data) {
+        if (this.gamemap.buffManager) {
+            this.gamemap.buffManager.removeBuff(data.buff_id);
+        }
+    }
+
+    receive_buff_tick(data) {
+        if (this.gamemap.buffManager) {
+            this.gamemap.buffManager.handleBuffTick(data);
+        }
+    }
+
+    send_set_show_fireball_with_skill(id, opponent_userid, x, y, d, img, damage, extraSpeed, skillId) {
+        this.ws.send(JSON.stringify({
+            'event' : "set_show_fireball",
+            'userid' :  id,
+            'opponent_userid' : opponent_userid,
+            'x' : x,
+            'y' : y,
+            'direction' : d,
+            'skillImg': img,
+            'skillDamage': parseInt(damage),
+            'skillExtraSpeed': parseInt(extraSpeed),
+            'skillId': skillId
+        }));
     }
 
 }

@@ -6,6 +6,7 @@ import { Water } from './Water.js';
 import { MultiPlayerSocket } from './socket.js';
 import { judge_map } from './algorithm/algorithm.js';
 import { Prop } from './prop/Prop.js';
+import { BuffManager } from './buff/BuffManager.js';
 
 export class GameMap extends GameObject{
     constructor(ctx, parent, store) {
@@ -31,6 +32,7 @@ export class GameMap extends GameObject{
         
         this.prop_cooling_time = parseInt(store.state.user.gameParameter.propCoolingTime);//道具产生时间
         this.props = [];
+        this.buffManager = null;
         //聊天系统
         this.init_enemy_count_max = this.tanks_enemy_count_now;
         this.game_over_time = parseInt(store.state.user.gameParameter.gameOverTimeSimple);
@@ -51,6 +53,7 @@ export class GameMap extends GameObject{
             this.game_over_time = this.store.state.user.gameParameter.gameOverTimeHard;
         }
         this.store.commit("updateGameOverTime", this.game_over_time);
+        this.buffManager = new BuffManager(this);
         this.web_socket = new MultiPlayerSocket(this);
         this.store.commit("updateEnemyCount", this.tanks_enemy_count_now);
         this.init_enemy_count_max = this.tanks_enemy_count_now;
@@ -225,6 +228,9 @@ export class GameMap extends GameObject{
         this.judge_tank_die();
         this.update_size();
         this.prop_cooling_time -= this.timedelta / 1000;
+        if (this.buffManager) {
+            this.buffManager.update();
+        }
         if (this.store.state.game.mode === "single")
             if (this.prop_cooling_time < 0)
                 this.create_prop();

@@ -19,4 +19,5 @@ public class Skill {
     private Integer extraSpeed;
     private Integer price;
     private Integer needRating;
+    private String buffConfig; // JSON 格式的 Buff 配置
 }

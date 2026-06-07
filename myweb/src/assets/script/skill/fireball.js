@@ -164,8 +164,14 @@ export class FireBall extends GameObject{
 
     damage_tanks(obj) {
         if ((obj.is_me === "enemy" || obj.is_me === "boos") && obj.enemy_protect_time > 0) return;
+        if (obj.isInvincible) return;
 
-        obj.HP -= this.damage;
+        let finalDamage = this.damage;
+        if (obj.defenseBoost > 0) {
+            finalDamage = Math.max(1, Math.floor(this.damage * (1 - obj.defenseBoost)));
+        }
+
+        obj.HP -= finalDamage;
         if (obj.is_me === "me_A") {
             this.gamemap.store.commit("updateMeAHP", obj.HP);
         } else if (obj.is_me === "me_B") {

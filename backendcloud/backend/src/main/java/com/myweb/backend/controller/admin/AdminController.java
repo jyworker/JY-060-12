@@ -124,7 +124,7 @@ public class AdminController {
         Integer skillPrice = Integer.valueOf(map.get("skillPrice"));
         Integer skillNeedRating = Integer.valueOf(map.get("skillNeedRating"));
         Skill skill = new Skill(skillId ,skillName, skillImg, skillDamage, skillCoolingTime,
-                skillExtraSpeed, skillPrice, skillNeedRating);
+                skillExtraSpeed, skillPrice, skillNeedRating, null);
         
         return adminService.updateSkill(skill);
     }

@@ -64,7 +64,12 @@ export class Tank extends GameObject{
         this.eps = 0.1;
         this.img = new Image();
         this.HP = parseInt(store.state.user.gameParameter.initHp);
+        this.maxHP = this.HP;
         this.speed = parseInt(store.state.user.gameParameter.initSpeed);
+        this.damageBoost = 0;
+        this.speedBoost = 0;
+        this.defenseBoost = 0;
+        this.isInvincible = false;
         this.opImgs = []
         this.Imgs = []
         this.user_Imgs = {}
@@ -152,6 +157,7 @@ export class Tank extends GameObject{
             this.img.src = this.user_Imgs[this.is_me][0];
             this.damage = parseInt(store.state.tankskin.extraDamage);
             this.HP += parseInt(store.state.tankskin.extraHp);
+            this.maxHP = this.HP;
             this.gamemap.store.commit("updateMeAHP", this.HP);
             this.add_events_listerening();
             console.log(this);
@@ -160,6 +166,7 @@ export class Tank extends GameObject{
             this.img.src = this.user_Imgs[this.is_me][0];
             this.damage = parseInt(store.state.tankskin.opextraDamage);
             this.HP += parseInt(store.state.tankskin.opextraHp);
+            this.maxHP = this.HP;
             this.gamemap.store.commit("updateMeBHP", this.HP);
             console.log(this);
         }
@@ -326,23 +333,43 @@ export class Tank extends GameObject{
     show_fireball(skill) {
         let d = this.direction;
         let id = this.gamemap.store.state.user.id;
+        
+        let boostedDamage = skill.damage;
+        if (this.damageBoost > 0) {
+            boostedDamage = Math.floor(skill.damage * (1 + this.damageBoost));
+        }
+        
         if (id === this.id) {
-            this.gamemap.web_socket.send_set_show_fireball(
-                    id,
-                    this.gamemap.store.state.game.opponent_userid,
-                    this.r,
-                    this.c,
-                    d,
-                    skill.img,
-                    skill.damage,
-                    skill.extraSpeed
-            )
+            if (skill.skillId && this.gamemap.web_socket.send_set_show_fireball_with_skill) {
+                this.gamemap.web_socket.send_set_show_fireball_with_skill(
+                        id,
+                        this.gamemap.store.state.game.opponent_userid,
+                        this.r,
+                        this.c,
+                        d,
+                        skill.img,
+                        boostedDamage,
+                        skill.extraSpeed,
+                        skill.skillId
+                )
+            } else {
+                this.gamemap.web_socket.send_set_show_fireball(
+                        id,
+                        this.gamemap.store.state.game.opponent_userid,
+                        this.r,
+                        this.c,
+                        d,
+                        skill.img,
+                        boostedDamage,
+                        skill.extraSpeed
+                )
+            }
 
         }
         new FireBall(
                 this.r, this.c,
                 this.gamemap, d, this, this.damage,
-                skill.img, skill.damage, skill.extraSpeed
+                skill.img, boostedDamage, skill.extraSpeed
         )
 
     }

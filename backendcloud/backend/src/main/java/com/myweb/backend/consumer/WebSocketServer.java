@@ -6,9 +6,12 @@ import com.myweb.backend.consumer.utils.Game;
 import com.myweb.backend.consumer.utils.GamePool;
 import com.myweb.backend.consumer.utils.JwtAuthentication;
 import com.myweb.backend.consumer.utils.Players;
+import com.myweb.backend.consumer.utils.BuffConfig;
 import com.myweb.backend.mapper.RecordMapper;
+import com.myweb.backend.mapper.SkillMapper;
 import com.myweb.backend.mapper.SkinMapper;
 import com.myweb.backend.mapper.UserMapper;
+import com.myweb.backend.pojo.Skill;
 import com.myweb.backend.pojo.Skin;
 import com.myweb.backend.pojo.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +55,12 @@ public class WebSocketServer {
     @Autowired
     public void setSkinMapper(SkinMapper skinMapper) {
         WebSocketServer.skinMapper = skinMapper;
+    }
+    
+    private static SkillMapper skillMapper;
+    @Autowired
+    public void setSkillMapper(SkillMapper skillMapper) {
+        WebSocketServer.skillMapper = skillMapper;
     }
 
     private final static String addPlayerUrl = "http://127.0.0.1:4001/player/add/";
@@ -200,7 +209,39 @@ public class WebSocketServer {
         resp.put("skillImg", data.getString("skillImg"));
         resp.put("skillDamage", data.getString("skillDamage"));
         resp.put("skillExtraSpeed", data.getString("skillExtraSpeed"));
+        
+        if (data.containsKey("skillId")) {
+            resp.put("skillId", data.getString("skillId"));
+            applySkillBuffs(Integer.parseInt(data.getString("skillId")), a.getId());
+        }
+        
         users.get(b.getId()).sendMessage(resp.toJSONString());
+    }
+    
+    private void applySkillBuffs(Integer skillId, Integer userId) {
+        try {
+            Skill skill = skillMapper.selectById(skillId);
+            if (skill != null && skill.getBuffConfig() != null && !skill.getBuffConfig().isEmpty()) {
+                BuffConfig buffConfig = BuffConfig.parse(skill.getBuffConfig());
+                if (buffConfig.hasBuffs()) {
+                    for (BuffConfig.BuffEffectConfig effectConfig : buffConfig.getEffects()) {
+                        Integer targetUserId = effectConfig.isSelfTarget() ? userId : null;
+                        if (targetUserId != null) {
+                            gamePool.getBuffManager().applyBuff(
+                                targetUserId,
+                                effectConfig.getEffect(),
+                                effectConfig.getValue(),
+                                effectConfig.getDurationMs(),
+                                effectConfig.getTickIntervalMs(),
+                                skillId.toString()
+                            );
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void set_img(JSONObject data) {

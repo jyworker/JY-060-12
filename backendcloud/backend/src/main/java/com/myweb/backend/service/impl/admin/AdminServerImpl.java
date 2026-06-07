@@ -209,7 +209,7 @@ public class AdminServerImpl implements AdminService {
         
         Skill skill = new Skill(null, skillForm.getSkillName(),skillForm.getSkillImg(), 
                 skillForm.getDamage(), skillForm.getCoolingTime(), skillForm.getExtraSpeed(), 
-                skillForm.getPrice(), skillForm.getNeedRating());
+                skillForm.getPrice(), skillForm.getNeedRating(), null);
         System.out.println(skill);
         skillMapper.insert(skill);
         map.put("success_message", "success");
